@@ -1,0 +1,461 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; style-src 'self'; script-src 'self';">
+  <title>ホーム | コメシアター</title>
+  <link rel="stylesheet" href="./tokens.css">
+  <link rel="stylesheet" href="./home.css">
+</head>
+<body>
+  <!-- フィードバック通知バナー -->
+  <div class="notice-region" id="notice-region" role="status" aria-live="polite" hidden>
+    <span id="notice-message"></span>
+    <div class="notice-actions">
+      <button type="button" class="btn-text notice-action-btn" id="btn-notice-relaunch" hidden>今すぐ再起動して適用</button>
+      <button type="button" class="btn-text" id="btn-dismiss-notice" aria-label="通知を閉じる">閉じる</button>
+    </div>
+  </div>
+
+  <!-- 12カラム非対称レイアウト（左ナビ 3カラム：右ステージ 9カラム） -->
+  <div class="app-shell-container">
+    <div class="launcher-grid">
+      <!-- 左サイドナビ（3カラム / 狭幅時は上部カテゴリバーへ適応変化） -->
+      <aside class="side-nav" aria-label="配信サービスと設定の切り替え">
+        <div class="nav-brand">
+          <img src="./assets/brand/app-icon.png" alt="" class="nav-brand-icon">
+          <div class="nav-brand-copy">
+            <div class="nav-brand-title">コメシアター</div>
+            <div class="nav-brand-meta">v<span class="mono-value" id="nav-app-version">2.2.0</span></div>
+          </div>
+        </div>
+
+        <div class="nav-search-wrap">
+          <svg class="nav-search-icon" viewBox="0 0 24 24" aria-hidden="true">
+            <circle cx="11" cy="11" r="7" />
+            <path d="M20 20l-3.5-3.5" />
+          </svg>
+          <input
+            type="search"
+            id="service-search-input"
+            class="nav-search-input"
+            placeholder="配信サービスを絞り込み"
+            aria-label="配信サービスを絞り込み"
+            autocomplete="off"
+          >
+        </div>
+
+        <nav class="nav-sections" aria-label="カテゴリ">
+          <div class="nav-group-block">
+            <div class="nav-group-label">配信サービス</div>
+            <button type="button" class="nav-item is-active" data-nav="all" aria-current="page">
+              <span>おすすめ・一覧</span>
+              <span class="nav-count mono-value" id="count-all">15</span>
+            </button>
+            <button type="button" class="nav-item" data-nav="アニメ・国内専門配信">
+              <span>アニメ・国内専門</span>
+              <span class="nav-count mono-value" id="count-anime">4</span>
+            </button>
+            <button type="button" class="nav-item" data-nav="総合VOD・映画・ドラマ">
+              <span>総合VOD・映画</span>
+              <span class="nav-count mono-value" id="count-vod">6</span>
+            </button>
+            <button type="button" class="nav-item" data-nav="放送見逃し・ニコニコ・ローカル再生">
+              <span>見逃し・ローカル</span>
+              <span class="nav-count mono-value" id="count-broadcast">5</span>
+            </button>
+            <button type="button" class="nav-item" data-nav="bookmarks">
+              <span>ブックマーク</span>
+              <span class="nav-count mono-value" id="count-bookmarks">0</span>
+            </button>
+          </div>
+
+          <div class="nav-group-block nav-group-divider">
+            <div class="nav-group-label">システム</div>
+            <button type="button" class="nav-item" data-nav="settings">
+              <span>環境設定</span>
+            </button>
+          </div>
+        </nav>
+
+        <div class="nav-status-footer" aria-label="現在の描画モード">
+          <span class="status-indicator">
+            <span class="status-dot status-dot-active" id="status-render-dot" aria-hidden="true"></span>
+            <span id="status-render-text">ローカルGPUモード</span>
+          </span>
+          <span class="status-indicator">
+            <span class="status-dot" id="status-session-dot" aria-hidden="true"></span>
+            <span id="status-session-text">セッション確認中</span>
+          </span>
+        </div>
+      </aside>
+
+      <!-- 右メインステージ（9カラム） -->
+      <main class="stage-pane">
+        <!-- ビュー1: 配信サービス選択ランチャー（初期表示） -->
+        <section id="view-launcher" class="stage-view" aria-labelledby="launcher-title">
+          <div class="stage-header">
+            <h1 class="page-title" id="launcher-title">配信サービスを選択</h1>
+            <p class="stage-subtitle" id="launcher-subtitle">
+              クリックするとその場で開きます。星ボタンで上段に固定できます。
+            </p>
+          </div>
+
+          <!-- ピン留め・よく使うサービス（ワイドカバー2列） -->
+          <section class="launcher-section" id="featured-section" aria-labelledby="featured-heading">
+            <div class="section-head-row">
+              <h2 class="section-title" id="featured-heading">よく使うサービス</h2>
+              <span class="meta-caption">ピン留め <span class="mono-value" id="pinned-count">0</span> 件</span>
+            </div>
+            <div class="featured-grid" id="featured-grid"></div>
+          </section>
+
+          <!-- サービス一覧（おすすめ画面ではコンパクト2列、カテゴリ選択時はワイドカバー2列） -->
+          <section class="launcher-section" id="directory-section" aria-labelledby="directory-heading">
+            <div class="section-head-row">
+              <h2 class="section-title" id="directory-heading">すべての対応サービス</h2>
+              <span class="meta-caption">表示 <span class="mono-value" id="visible-count">15</span> 件</span>
+            </div>
+            <div id="services-container" class="compact-grid"></div>
+            <div class="empty-state" id="services-empty" hidden>
+              <p>一致する配信サービスが見つかりませんでした。</p>
+              <button type="button" class="btn btn-secondary" id="btn-clear-search">絞り込みを解除</button>
+            </div>
+          </section>
+        </section>
+
+        <!-- ビュー2: ブックマーク一覧（開閉式追加フォーム） -->
+        <section id="view-bookmarks" class="stage-view" aria-labelledby="bookmarks-title" hidden>
+          <div class="stage-header stage-header-row">
+            <div>
+              <h1 class="page-title" id="bookmarks-title">ブックマーク</h1>
+              <p class="stage-subtitle">よく見る作品ページやシリーズ一覧を保存してすぐ開けます。</p>
+            </div>
+            <button type="button" class="btn btn-primary" id="btn-toggle-bookmark-form">
+              ブックマークを追加
+            </button>
+          </div>
+
+          <form class="bookmark-form" id="bookmark-form" novalidate hidden>
+            <div class="field-group">
+              <div class="label-row">
+                <label class="field-label" for="input-bookmark-title">表示名</label>
+                <span class="field-hint">省略時はドメイン名</span>
+              </div>
+              <input
+                type="text"
+                id="input-bookmark-title"
+                class="text-input"
+                placeholder="お気に入り作品一覧"
+                maxlength="80"
+              >
+            </div>
+            <div class="field-group field-grow">
+              <div class="label-row">
+                <label class="field-label" for="input-bookmark-url">登録URL</label>
+                <span class="field-hint">https:// から入力</span>
+              </div>
+              <input
+                type="url"
+                id="input-bookmark-url"
+                class="text-input"
+                placeholder="https://www.amazon.co.jp/..."
+                autocomplete="off"
+              >
+            </div>
+            <div class="bookmark-form-actions">
+              <button type="submit" class="btn btn-primary">保存</button>
+              <button type="button" class="btn btn-secondary" id="btn-cancel-bookmark-form">閉じる</button>
+            </div>
+          </form>
+
+          <div id="bookmarks-container" class="bookmarks-container"></div>
+        </section>
+
+        <!-- ビュー3: 環境設定（トップから分離） -->
+        <section id="view-settings" class="stage-view" aria-labelledby="settings-title" hidden>
+          <div class="stage-header">
+            <h1 class="page-title" id="settings-title">環境設定</h1>
+            <p class="stage-subtitle">描画方式、ウィンドウ解像度、フルスクリーン動作や環境診断を管理します。</p>
+          </div>
+
+          <div class="settings-grid">
+            <!-- 左: 描画・DRM設定フォーム -->
+            <section class="settings-panel" aria-labelledby="heading-rdp-settings">
+              <h2 class="subheading" id="heading-rdp-settings">描画・DRMモード</h2>
+              <p class="panel-description">変更を反映するにはアプリを再起動します。</p>
+
+              <form id="settings-form" class="settings-form">
+                <fieldset class="fieldset-clean">
+                  <legend class="visually-hidden">描画・DRMモード選択</legend>
+                  <label class="radio-option">
+                    <input type="radio" name="renderMode" value="local_gpu" checked>
+                    <span class="option-copy">
+                      <span class="option-title">ローカルGPU高画質モード（標準）</span>
+                      <span class="option-hint">PC画面を直接視聴するときの標準設定です。画面共有やリモート接続時に黒画面になる場合は下のモードへ切り替えてください。</span>
+                    </span>
+                  </label>
+                  <label class="radio-option">
+                    <input type="radio" name="renderMode" value="rdp_software">
+                    <span class="option-copy">
+                      <span class="option-title">黒画面回避モード</span>
+                      <span class="option-hint">画面共有時に黒画面になる際はこのモードにしてください。</span>
+                    </span>
+                  </label>
+                </fieldset>
+
+                <label class="checkbox-option">
+                  <input type="checkbox" id="chk-prevent-throttle">
+                  <span class="option-copy">
+                    <span class="option-title">背面時の再生停止・コマ落ちを防ぐ</span>
+                    <span class="option-hint">ウィンドウ非アクティブ時のタイマー制限を解除します。</span>
+                  </span>
+                </label>
+
+                <label class="checkbox-option">
+                  <input type="checkbox" id="chk-auto-sync">
+                  <span class="option-copy">
+                    <span class="option-title">ローカル Chrome の NCOverlay がある場合は取り込む</span>
+                    <span class="option-hint">ローカルに新しい版があれば起動時に取り込みます。</span>
+                  </span>
+                </label>
+
+                <label class="checkbox-option">
+                  <input type="checkbox" id="chk-video-fullscreen-in-window">
+                  <span class="option-copy">
+                    <span class="option-title">動画の全画面をウィンドウ内に収める</span>
+                    <span class="option-hint">再生プレイヤーの全画面ボタンでモニター全体を占有せず、ウィンドウ枠いっぱいに表示します（即時反映）。</span>
+                  </span>
+                </label>
+
+                <label class="checkbox-option">
+                  <input type="checkbox" id="chk-show-support">
+                  <span class="option-copy">
+                    <span class="option-title">フッターに開発支援リンクを表示</span>
+                    <span class="option-hint">非表示にした支援リンクをここからいつでも再表示できます。</span>
+                  </span>
+                </label>
+
+                <button type="submit" class="btn btn-primary btn-full">
+                  設定を保存してアプリを再起動
+                </button>
+              </form>
+            </section>
+
+            <!-- 右: 解像度プリセット・診断・メンテナンス -->
+            <div class="settings-side-stack">
+              <!-- 見せ場1か所：現在のウィンドウ解像度（30px Mono） -->
+              <section class="settings-panel" aria-labelledby="heading-metric">
+                <div class="metric-label" id="heading-metric">ウィンドウ解像度プリセット</div>
+                <div class="key-metric mono-value" id="metric-resolution">1600×900</div>
+                <p class="panel-note">視聴環境に合わせてウィンドウサイズを即時変更できます。</p>
+                <div class="preset-group" role="group" aria-label="解像度プリセット">
+                  <button type="button" class="btn btn-secondary preset-btn" data-preset="1280x720">
+                    <span class="mono-value">1280×720</span>
+                  </button>
+                  <button type="button" class="btn btn-secondary preset-btn" data-preset="1600x900">
+                    <span class="mono-value">1600×900</span>
+                  </button>
+                  <button type="button" class="btn btn-secondary preset-btn" data-preset="1920x1080">
+                    <span class="mono-value">1920×1080</span>
+                  </button>
+                  <button type="button" class="btn btn-secondary preset-btn" data-preset="3840x2160">
+                    <span class="mono-value">3840×2160</span>
+                  </button>
+                </div>
+                <div class="quick-window-actions">
+                  <button type="button" class="btn btn-secondary btn-full" id="btn-toggle-window-fullscreen">
+                    ウィンドウ全画面を切り替え
+                  </button>
+                  <button type="button" class="btn btn-secondary btn-full" id="btn-toggle-topmost" aria-pressed="false">
+                    最前面固定を切り替え
+                  </button>
+                  <button type="button" class="btn btn-secondary btn-full" id="btn-open-sidepanel">
+                    コメントサイドパネルを開く
+                  </button>
+                </div>
+              </section>
+
+              <section class="settings-panel" aria-labelledby="heading-diagnostics">
+                <h2 class="subheading" id="heading-diagnostics">DRM再生互換性・環境診断</h2>
+                <p class="panel-note">内蔵エンジン上で再生APIとレンダラーを実測します。</p>
+                <button type="button" class="btn btn-secondary btn-full" id="btn-run-diagnostics">
+                  DRM再生互換性を診断
+                </button>
+                <dl class="diag-list">
+                  <div class="diag-row">
+                    <dt>Widevine L3 ソフトウェア復号</dt>
+                    <dd id="diag-widevine">未診断</dd>
+                  </div>
+                  <div class="diag-row">
+                    <dt>Widevine CDM 準備状態</dt>
+                    <dd id="info-widevine-state">-</dd>
+                  </div>
+                  <div class="diag-row">
+                    <dt>描画レンダラー</dt>
+                    <dd id="diag-renderer">未診断</dd>
+                  </div>
+                  <div class="diag-row">
+                    <dt>内蔵 Chromium 版</dt>
+                    <dd class="mono-value" id="info-chromium-version">-</dd>
+                  </div>
+                  <div class="diag-row">
+                    <dt>NCOverlay ID</dt>
+                    <dd class="mono-value diag-break" id="info-extension-id">-</dd>
+                  </div>
+                </dl>
+              </section>
+
+              <section class="settings-panel" id="panel-updates" aria-labelledby="heading-updates">
+                <h2 class="subheading" id="heading-updates">アップデート</h2>
+                <p class="panel-note">起動時に内蔵 Chromium と NCOverlay の最新バージョンを確認します。</p>
+                <dl class="diag-list">
+                  <div class="diag-row">
+                    <dt>内蔵 Chromium</dt>
+                    <dd>Chrome <span class="mono-value" id="update-chromium-current">-</span></dd>
+                  </div>
+                  <div class="diag-row">
+                    <dt>Chromium 更新状態</dt>
+                    <dd id="update-chromium-status">未確認</dd>
+                  </div>
+                  <div class="diag-row">
+                    <dt>NCOverlay</dt>
+                    <dd><span class="mono-value" id="update-nco-current">-</span></dd>
+                  </div>
+                  <div class="diag-row">
+                    <dt>NCOverlay 更新状態</dt>
+                    <dd id="update-nco-status">未確認</dd>
+                  </div>
+                </dl>
+
+                <div class="update-options">
+                  <label class="checkbox-option">
+                    <input type="checkbox" id="chk-auto-check-updates">
+                    <span class="option-copy">
+                      <span class="option-title">起動時に最新バージョンを自動確認</span>
+                    </span>
+                  </label>
+
+                  <label class="checkbox-option">
+                    <input type="checkbox" id="chk-auto-update-nco">
+                    <span class="option-copy">
+                      <span class="option-title">NCOverlay の更新を自動適用</span>
+                    </span>
+                  </label>
+
+                  <label class="checkbox-option">
+                    <input type="checkbox" id="chk-auto-update-chromium">
+                    <span class="option-copy">
+                      <span class="option-title">内蔵 Chromium の更新を自動適用</span>
+                      <span class="option-hint">適用前に動作互換性を自動検証し、失敗時は元の版を維持します。</span>
+                    </span>
+                  </label>
+                </div>
+
+                <div class="update-actions">
+                  <button type="button" class="btn btn-secondary btn-full" id="btn-check-updates">
+                    今すぐアップデートを確認
+                  </button>
+                  <button type="button" class="btn btn-primary btn-full" id="btn-apply-updates" hidden>
+                    アップデートを適用
+                  </button>
+                  <button type="button" class="btn btn-primary btn-full" id="btn-relaunch-for-update" hidden>
+                    再起動してアップデートを適用
+                  </button>
+                </div>
+              </section>
+
+              <section class="settings-panel" aria-labelledby="heading-maintenance">
+                <h2 class="subheading" id="heading-maintenance">設定引き継ぎ・初期化</h2>
+                <p class="panel-note">ローカルの保存済みNCOverlay設定・NGリストを取り込めます。</p>
+                <button type="button" class="btn btn-secondary btn-full" id="btn-sync-chrome">
+                  保存済みNCOverlay設定を取り込む
+                </button>
+
+                <div class="shortcuts-block">
+                  <div class="field-label">便利なショートカット</div>
+                  <ul class="shortcut-list">
+                    <li>
+                      <span>ウィンドウ全画面切替</span>
+                      <span class="keycap-group"><kbd class="keycap">Alt</kbd><span class="key-plus">+</span><kbd class="keycap">Enter</kbd></span>
+                    </li>
+                    <li>
+                      <span>全画面を解除</span>
+                      <kbd class="keycap">Esc</kbd>
+                    </li>
+                    <li>
+                      <span>OS全画面切替（モニター全体）</span>
+                      <kbd class="keycap">F11</kbd>
+                    </li>
+                    <li>
+                      <span>NCOverlay サイドパネル</span>
+                      <span class="keycap-group"><kbd class="keycap">Ctrl</kbd><span class="key-plus">+</span><kbd class="keycap">Shift</kbd><span class="key-plus">+</span><kbd class="keycap">E</kbd></span>
+                    </li>
+                    <li>
+                      <span>ページ再読み込み</span>
+                      <kbd class="keycap">F5</kbd>
+                    </li>
+                  </ul>
+                </div>
+
+                <div class="credits-block">
+                  <div class="field-label">ライセンス・クレジット</div>
+                  <dl class="credit-list">
+                    <div class="credit-row">
+                      <dt>アプリバージョン</dt>
+                      <dd>コメシアター v<span class="mono-value" id="credit-app-version">2.2.0</span></dd>
+                    </div>
+                    <div class="credit-row">
+                      <dt>コメントエンジン</dt>
+                      <dd>NCOverlay v<span class="mono-value" id="info-extension-version">-</span>（Midra429 / MIT License）</dd>
+                    </div>
+                    <div class="credit-row">
+                      <dt>拡張ブリッジ</dt>
+                      <dd>electron-chrome-extensions（Samuel Maddock / MIT License）</dd>
+                    </div>
+                    <div class="credit-row">
+                      <dt>実行基盤</dt>
+                      <dd>Electron / Castlabs ECS</dd>
+                    </div>
+                  </dl>
+                  <p class="option-hint credit-disclaimer">各配信サービスの名称は各社の商標または登録商標です。</p>
+                </div>
+
+                <div class="danger-zone">
+                  <div class="danger-title">アプリ内データの初期化</div>
+                  <p class="option-hint">動画サイトのログイン状態とキャッシュを消去して再起動します。</p>
+                  <div id="reset-initial-action">
+                    <button type="button" class="btn btn-danger-outline btn-full" id="btn-request-reset">
+                      アプリ内データを初期化
+                    </button>
+                  </div>
+                  <div id="reset-confirm-actions" class="reset-confirm-row" hidden>
+                    <button type="button" class="btn btn-danger" id="btn-confirm-reset">初期化を実行</button>
+                    <button type="button" class="btn btn-secondary" id="btn-cancel-reset">やめる</button>
+                  </div>
+                </div>
+              </section>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- 控えめな支援導線付きフラットフッター -->
+  <footer class="app-footer" id="app-footer">
+    <div class="footer-inner">
+      <div class="footer-support" id="footer-support-area">
+        <a
+          href="https://ofuse.me/94af63c3"
+          class="support-link"
+          id="link-ofuse-support"
+        >開発を支援 (OFUSE) →</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="./home.js"></script>
+</body>
+</html>

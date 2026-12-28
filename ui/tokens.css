@@ -1,0 +1,148 @@
+/* コメシアター（ComeTheater）共通デザイントークン（2層構造正本）
+ * 構造リファレンス: Apple HIG（Clarity・Deference・Depth、ヒットターゲット基準）
+ * 配色: Zinc モノトーン ＋ 低彩度ウォームアンバー1色（寒色・グラデーション・大影禁止）
+ */
+
+:root {
+  /* 1. Primitive トークン層（他CSSでの直接参照禁止） */
+  --primitive-white: #ffffff;
+  --primitive-zinc-50: #fafafa;
+  --primitive-zinc-100: #f4f4f5;
+  --primitive-zinc-200: #e4e4e7;
+  --primitive-zinc-300: #d4d4d8;
+  --primitive-zinc-500: #71717a;
+  --primitive-zinc-600: #52525b;
+  --primitive-zinc-900: #18181b;
+
+  /* 低彩度ウォームアンバー（唯一のアクセント） */
+  --primitive-accent-100: #f5efe8;
+  --primitive-accent-700: #7c5832;
+  --primitive-accent-800: #634525;
+
+  /* 状態・破壊的操作カラー */
+  --primitive-green-700: #15803d;
+  --primitive-red-50: #fef2f2;
+  --primitive-red-300: #fca5a5;
+  --primitive-red-700: #b91c1c;
+  --primitive-red-800: #991b1b;
+
+  /* 2. Semantic トークン層 */
+  --color-surface-canvas: var(--primitive-zinc-50);
+  --color-surface-default: var(--primitive-white);
+  --color-surface-subtle: var(--primitive-zinc-100);
+  --color-accent-surface: var(--primitive-accent-100);
+
+  --color-border-subtle: var(--primitive-zinc-200);
+  --color-border-strong: var(--primitive-zinc-300);
+  --color-border-control: var(--primitive-zinc-500);
+  --color-focus-ring: var(--primitive-zinc-900);
+
+  --color-text-primary: var(--primitive-zinc-900);
+  --color-text-secondary: var(--primitive-zinc-600);
+  --color-text-muted: var(--primitive-zinc-500);
+  --color-text-inverse: var(--primitive-white);
+
+  --color-accent-primary: var(--primitive-accent-700);
+  --color-accent-hover: var(--primitive-accent-800);
+
+  --color-status-ok: var(--primitive-green-700);
+  --color-status-warn: var(--primitive-accent-700);
+  --color-status-idle: var(--primitive-zinc-500);
+
+  --color-danger-bg: var(--primitive-red-50);
+  --color-danger-border: var(--primitive-red-300);
+  --color-danger-text: var(--primitive-red-700);
+  --color-danger-hover: var(--primitive-red-800);
+
+  /* 書体（欧文優先の和欧混植＋値専用等幅） */
+  --font-sans: 'Plus Jakarta Sans', 'Hiragino Kaku Gothic ProN', 'BIZ UDPGothic', 'Noto Sans JP', sans-serif;
+  --font-mono: 'JetBrains Mono', 'Geist Mono', monospace;
+
+  /* 固定タイポグラフィスケール */
+  --text-caption: 12px;
+  --text-body: 14px;
+  --text-subheading: 16px;
+  --text-section: 20px;
+  --text-page: 24px;
+  --text-metric: 30px;
+
+  /* 角丸トークン（上限 6px） */
+  --radius-sm: 4px;
+  --radius-md: 6px;
+
+  /* 単一4pxベース / 8pxリズム */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-10: 40px;
+  --space-12: 48px;
+
+  /* 最小ヒットターゲット */
+  --target-desktop: 32px;
+  --target-control: 36px;
+  --target-touch: 44px;
+
+  /* アイコン・メディア寸法トークン */
+  --icon-xs: 16px;
+  --icon-md: 36px;
+  --icon-lg: 44px;
+  --cover-aspect: 16 / 6;
+
+  /* レイアウト・境界定数 */
+  --container-max: 1280px;
+  --prose-max: 40em;
+  --preset-min: 96px;
+  --field-min: 200px;
+  --tab-min: 128px;
+  --tab-max: 220px;
+  --border-width: 1px;
+  --focus-width: 2px;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: var(--font-sans);
+  font-size: var(--text-body);
+  line-height: 1.7;
+  color: var(--color-text-primary);
+  background-color: var(--color-surface-canvas);
+  -webkit-font-smoothing: antialiased;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+.mono-value {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+:focus-visible {
+  outline: var(--focus-width) solid var(--color-focus-ring);
+  outline-offset: var(--focus-width);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}

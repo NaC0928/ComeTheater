@@ -1,0 +1,51 @@
+{
+  "name": "cometheater",
+  "version": "2.2.0",
+  "private": true,
+  "description": "コメシアター（ComeTheater） - 動画配信をコメント付きで楽しめるウィンドウ全画面・RDP対応デスクトップブラウザ",
+  "main": "electron/main.cjs",
+  "scripts": {
+    "start": "electron .",
+    "test": "node --test tests/core.test.cjs",
+    "smoke": "electron . --smoke-test",
+    "pack:win": "node scripts/build-exe.cjs",
+    "pack:msix": "node scripts/build-msix.cjs",
+    "smoke:exe": "node scripts/smoke-exe.cjs"
+  },
+  "dependencies": {
+    "electron-chrome-extensions": "^4.10.0"
+  },
+  "devDependencies": {
+    "electron": "https://github.com/castlabs/electron-releases#v45.5.0+wvcus",
+    "electron-builder": "^26.18.0"
+  },
+  "build": {
+    "appId": "com.cometheater.browser",
+    "productName": "ComeTheater",
+    "asar": false,
+    "electronDist": "node_modules/electron/dist",
+    "afterPack": "./scripts/after-pack.cjs",
+    "files": [
+      "electron/**/*",
+      "ui/**/*",
+      "vendor/ncoverlay/**/*",
+      "assets/**/*",
+      "package.json",
+      "LICENSE",
+      "THIRD_PARTY_LICENSES.txt",
+      "README.md"
+    ],
+    "directories": {
+      "output": "release"
+    },
+    "win": {
+      "target": [
+        "portable"
+      ],
+      "signAndEditExecutable": false
+    },
+    "portable": {
+      "artifactName": "${productName}.${ext}"
+    }
+  }
+}

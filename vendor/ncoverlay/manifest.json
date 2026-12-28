@@ -1,0 +1,137 @@
+{
+   "action": {
+      "default_popup": "popup.html",
+      "default_title": "NCOverlay"
+   },
+   "background": {
+      "service_worker": "background.js",
+      "type": "module"
+   },
+   "content_scripts": [ {
+      "js": [ "content-scripts/content.js" ],
+      "matches": [ "\u003Call_urls>" ],
+      "run_at": "document_start"
+   }, {
+      "js": [ "content-scripts/page-dAnime.js" ],
+      "matches": [ "*://animestore.docomo.ne.jp/animestore/*" ],
+      "run_at": "document_start",
+      "world": "MAIN"
+   }, {
+      "js": [ "content-scripts/page-primeVideo.js" ],
+      "matches": [ "https://www.amazon.co.jp/*" ],
+      "run_at": "document_start",
+      "world": "MAIN"
+   }, {
+      "js": [ "content-scripts/page-unext.js" ],
+      "matches": [ "https://video.unext.jp/*" ],
+      "run_at": "document_start",
+      "world": "MAIN"
+   }, {
+      "js": [ "content-scripts/plugin-abema.js" ],
+      "matches": [ "https://abema.tv/*" ],
+      "world": "MAIN"
+   }, {
+      "js": [ "content-scripts/plugin-bandaiChannel.js" ],
+      "matches": [ "https://www.b-ch.com/titles/*" ],
+      "world": "MAIN"
+   }, {
+      "js": [ "content-scripts/plugin-dAnime.js" ],
+      "matches": [ "*://animestore.docomo.ne.jp/animestore/*" ],
+      "world": "MAIN"
+   }, {
+      "js": [ "content-scripts/plugin-tver.js" ],
+      "matches": [ "https://tver.jp/*" ],
+      "world": "MAIN"
+   }, {
+      "css": [ "content-scripts/vod-abema.css" ],
+      "js": [ "content-scripts/vod-abema.js" ],
+      "matches": [ "https://abema.tv/*" ],
+      "run_at": "document_end"
+   }, {
+      "css": [ "content-scripts/vod-bandaiChannel.css" ],
+      "js": [ "content-scripts/vod-bandaiChannel.js" ],
+      "matches": [ "https://www.b-ch.com/titles/*" ],
+      "run_at": "document_end"
+   }, {
+      "css": [ "content-scripts/vod-dAnime.css" ],
+      "js": [ "content-scripts/vod-dAnime.js" ],
+      "matches": [ "*://animestore.docomo.ne.jp/animestore/*" ],
+      "run_at": "document_end"
+   }, {
+      "css": [ "content-scripts/vod-disneyPlus.css" ],
+      "js": [ "content-scripts/vod-disneyPlus.js" ],
+      "matches": [ "https://www.disneyplus.com/*" ],
+      "run_at": "document_end"
+   }, {
+      "css": [ "content-scripts/vod-dmmTv.css" ],
+      "js": [ "content-scripts/vod-dmmTv.js" ],
+      "matches": [ "https://tv.dmm.com/*" ],
+      "run_at": "document_end"
+   }, {
+      "css": [ "content-scripts/vod-fod.css" ],
+      "js": [ "content-scripts/vod-fod.js" ],
+      "matches": [ "https://fod.fujitv.co.jp/*" ],
+      "run_at": "document_end"
+   }, {
+      "css": [ "content-scripts/vod-hulu.css" ],
+      "js": [ "content-scripts/vod-hulu.js" ],
+      "matches": [ "https://www.hulu.jp/*" ],
+      "run_at": "document_end"
+   }, {
+      "css": [ "content-scripts/vod-netflix.css" ],
+      "js": [ "content-scripts/vod-netflix.js" ],
+      "matches": [ "https://www.netflix.com/*" ],
+      "run_at": "document_end"
+   }, {
+      "css": [ "content-scripts/vod-nhkOndemand.css" ],
+      "js": [ "content-scripts/vod-nhkOndemand.js" ],
+      "matches": [ "https://www.nhk-ondemand.jp/goods/*" ],
+      "run_at": "document_end"
+   }, {
+      "css": [ "content-scripts/vod-nhkOne.css" ],
+      "js": [ "content-scripts/vod-nhkOne.js" ],
+      "matches": [ "https://www.web.nhk/*" ],
+      "run_at": "document_end"
+   }, {
+      "css": [ "content-scripts/vod-niconico.css" ],
+      "js": [ "content-scripts/vod-niconico.js" ],
+      "matches": [ "https://www.nicovideo.jp/watch/*" ],
+      "run_at": "document_end"
+   }, {
+      "css": [ "content-scripts/vod-primeVideo.css" ],
+      "js": [ "content-scripts/vod-primeVideo.js" ],
+      "matches": [ "https://www.amazon.co.jp/*" ],
+      "run_at": "document_end"
+   }, {
+      "css": [ "content-scripts/vod-tver.css" ],
+      "js": [ "content-scripts/vod-tver.js" ],
+      "matches": [ "https://tver.jp/*" ],
+      "run_at": "document_end"
+   }, {
+      "css": [ "content-scripts/vod-unext.css" ],
+      "js": [ "content-scripts/vod-unext.js" ],
+      "matches": [ "https://video.unext.jp/*" ],
+      "run_at": "document_end"
+   } ],
+   "default_locale": "ja",
+   "description": "動画配信サービスの再生画面にニコニコのコメントを表示する拡張機能",
+   "homepage_url": "https://github.com/Midra429/NCOverlay",
+   "host_permissions": [ "\u003Call_urls>" ],
+   "icons": {
+      "128": "icons/128.png",
+      "16": "icons/16.png",
+      "32": "icons/32.png",
+      "48": "icons/48.png",
+      "512": "icons/512.png"
+   },
+   "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAgQ4NX/riM0Wb7S8Mpf0+9BYIKtEPjA/R8E5QUls5Vd1sr3muPlZj9t4hja9oOpzdBT62A6K4fAan7DI1bhxM2+CCVok6CdVi/oghhVwBXZyQXJay0Xw78LDH7aHP+GoPnLk2yjTkBKBH7YuSWs5R3fGck9kqq3tyxZpGyDhMqdZtNMNJWqkBkzFnGO4kse3ZjhSKQY0MCNt7yl/1kdhHIu3PtUMDXt7bNqkf6k6RCietp8Qo3mlE2oXMjcUSaYQ/OAweIWCmYHMPxHJUZ0g05u+a4EAyNNMQIbur72dRb6jzn8FHD4vVJBLdfdm7xmNKa7OZwELPbdvA8UskxDNotwIDAQAB",
+   "manifest_version": 3,
+   "minimum_chrome_version": "116",
+   "name": "NCOverlay",
+   "permissions": [ "storage", "unlimitedStorage", "contextMenus", "clipboardWrite", "clipboardRead", "downloads", "sidePanel" ],
+   "side_panel": {
+      "default_path": "sidepanel.html"
+   },
+   "update_url": "https://clients2.google.com/service/update2/crx",
+   "version": "3.40.11"
+}

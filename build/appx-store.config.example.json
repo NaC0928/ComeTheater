@@ -1,0 +1,10 @@
+{
+  "identityName": "REPLACE_WITH_PARTNER_CENTER_IDENTITY_NAME",
+  "publisher": "CN=REPLACE_WITH_PARTNER_CENTER_PUBLISHER_GUID",
+  "publisherDisplayName": "REPLACE_WITH_PUBLISHER_DISPLAY_NAME",
+  "applicationId": "ComeTheater",
+  "displayName": "コメシアター",
+  "backgroundColor": "#18181b",
+  "languages": ["ja-JP", "en-US"],
+  "artifactName": "ComeTheater-${version}.appx"
+}

@@ -1,0 +1,37 @@
+# Python キャッシュ
+__pycache__/
+*.py[cod]
+
+# Node.js 依存関係・ビルド中間出力
+node_modules/
+release/
+dist/
+build/*
+!build/appx/
+build/appx/*
+!build/appx/*.png
+!build/appx-store.config.example.json
+build/appx-store.config.json
+build/.appx-effective.json
+
+# 旧版バックアップ退避先
+_old/
+
+# 実行時キャッシュ・ログ・一時ファイル
+data/
+*.log
+*.tmp
+*.spec
+
+# 一時入出力
+inbox/*
+!inbox/.gitkeep
+outbox/*
+!outbox/.gitkeep
+
+# OS 生成ファイル
+Thumbs.db
+Desktop.ini
+
+*.exe
+

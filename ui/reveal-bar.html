@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' https: data:; style-src 'self'; script-src 'self';">
+  <title>コメシアター 復帰バー</title>
+  <link rel="stylesheet" href="./tokens.css">
+  <link rel="stylesheet" href="./reveal-bar.css">
+</head>
+<body class="reveal-body">
+  <header class="reveal-bar" aria-label="全画面操作バー">
+    <div class="reveal-meta">
+      <span class="reveal-status">
+        <span class="status-dot status-dot-active" aria-hidden="true"></span>
+        <span id="reveal-mode-label">ウィンドウ全画面中</span>
+      </span>
+      <span class="reveal-title" id="reveal-tab-title"></span>
+    </div>
+
+    <div class="reveal-actions">
+      <button type="button" class="reveal-btn" id="btn-reveal-side-panel" aria-pressed="false" title="コメントサイドパネルを開閉 (Ctrl+Shift+E)">
+        パネル
+      </button>
+      <button type="button" class="reveal-btn" id="btn-reveal-topmost" aria-pressed="false" title="最前面固定を切り替え">
+        最前面
+      </button>
+      <button type="button" class="reveal-btn" id="btn-reveal-os-fullscreen" title="OS全画面とウィンドウ全画面を切り替え (F11)">
+        OS全画面
+      </button>
+      <button type="button" class="reveal-btn reveal-btn-primary" id="btn-reveal-exit" title="全画面を解除 (Esc)">
+        <span>全画面を解除</span>
+        <kbd class="reveal-keycap">Esc</kbd>
+      </button>
+    </div>
+  </header>
+
+  <script src="./reveal-bar.js"></script>
+</body>
+</html>

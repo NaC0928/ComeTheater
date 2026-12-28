@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' https: data:; style-src 'self'; script-src 'self';">
+  <title>コメシアター</title>
+  <link rel="stylesheet" href="./tokens.css">
+  <link rel="stylesheet" href="./shell.css">
+</head>
+<body class="shell-body">
+  <!-- 上段: ファビコン付きタブバー（高さ 40px / 狭幅時 48px） -->
+  <div class="tab-bar">
+    <div class="tab-strip" id="tab-strip" role="tablist" aria-label="開いているタブ">
+      <!-- JavaScript で動的生成 -->
+    </div>
+    <button type="button" class="shell-icon-btn" id="btn-new-tab" title="新しいタブを開く" aria-label="新しいタブを開く">
+      <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M12 5v14M5 12h14" />
+      </svg>
+    </button>
+    <div class="tab-bar-status">
+      <button type="button" class="shell-tab-settings-btn" id="btn-settings" title="環境設定を開く" aria-label="環境設定を開く">
+        <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true">
+          <circle cx="12" cy="12" r="3" />
+          <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.01a1.65 1.65 0 0 0 .99-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h.01a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.01a1.65 1.65 0 0 0 1.51.99H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" />
+        </svg>
+        <span class="nav-label">設定</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- 下段: ナビゲーション＆統合URLバー（高さ 48px / 狭幅時 56px） -->
+  <div class="nav-bar">
+    <div class="nav-group">
+      <button type="button" class="shell-nav-icon" id="btn-back" title="戻る" aria-label="戻る">
+        <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M15 18l-6-6 6-6" />
+        </svg>
+      </button>
+      <button type="button" class="shell-nav-icon" id="btn-forward" title="進む" aria-label="進む">
+        <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M9 18l6-6-6-6" />
+        </svg>
+      </button>
+      <button type="button" class="shell-nav-icon" id="btn-reload" title="再読み込み" aria-label="再読み込み">
+        <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M21 12a9 9 0 1 1-2.64-6.36L21 8" />
+          <path d="M21 3v5h-5" />
+        </svg>
+      </button>
+      <button type="button" class="shell-nav-icon" id="btn-home" title="配信サービス一覧へ" aria-label="ホーム">
+        <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M3 10.5L12 3l9 7.5" />
+          <path d="M5 9.5V20h14V9.5" />
+        </svg>
+      </button>
+    </div>
+
+    <form class="address-form" id="address-form" novalidate>
+      <div class="address-wrap">
+        <svg class="address-icon" viewBox="0 0 24 24" aria-hidden="true">
+          <circle cx="11" cy="11" r="7" />
+          <path d="M20 20l-3.5-3.5" />
+        </svg>
+        <input
+          type="text"
+          id="url-input"
+          class="address-input"
+          placeholder="URLを入力、またはキーワードで検索"
+          aria-label="URLまたは検索語句"
+          autocomplete="off"
+        >
+      </div>
+      <button type="submit" class="shell-btn shell-btn-primary" id="btn-go">移動</button>
+    </form>
+
+    <div class="nav-group">
+      <button type="button" class="shell-btn shell-btn-nco" id="btn-nco-popup" title="NCOverlay ポップアップ設定" aria-label="NCOverlay ポップアップ設定">
+        <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M21 15a2 2 0 0 1-2 2H8l-4 4V5a2 2 0 0 1 2-2h13a2 2 0 0 1 2 2z" />
+          <path d="M9 10h6M12 7v6" />
+        </svg>
+        <span class="nav-label">NCOverlay</span>
+        <span class="nco-badge mono-value" id="nco-badge" hidden>0</span>
+      </button>
+      <button type="button" class="shell-btn" id="btn-side-panel" aria-pressed="false" title="コメントサイドパネルを開閉">
+        <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true">
+          <rect x="3" y="4" width="18" height="16" rx="2" />
+          <path d="M15 4v16" />
+        </svg>
+        <span class="nav-label">パネル</span>
+      </button>
+      <button type="button" class="shell-btn" id="btn-topmost" aria-pressed="false" title="最前面固定を切り替え">
+        <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M12 17v5" />
+          <path d="M9 3h6l-1 7 3 3H7l3-3z" />
+        </svg>
+        <span class="nav-label">最前面</span>
+      </button>
+      <button type="button" class="shell-btn" id="btn-window-fullscreen" aria-pressed="false" title="ウィンドウ内フルスクリーンを切り替え (Alt+Enter)" aria-label="ウィンドウ内フルスクリーンを切り替え">
+        <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M8 3H5a2 2 0 0 0-2 2v3M21 8V5a2 2 0 0 0-2-2h-3M3 16v3a2 2 0 0 0 2 2h3M16 21h3a2 2 0 0 0 2-2v-3" />
+        </svg>
+        <span class="nav-label">全画面</span>
+      </button>
+    </div>
+  </div>
+
+  <script src="./shell.js"></script>
+</body>
+</html>
