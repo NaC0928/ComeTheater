@@ -105,7 +105,7 @@ npm run pack:msix
 | :--- | :--- |
 | サポート連絡先 URL（Support URL） | `https://nac0928.com/home/index.php/contact-form/` |
 | プライバシーポリシー URL（Privacy policy URL） | `https://nac0928.com/home/index.php/cometheater-privacy-policy/` |
-| Web サイト URL（Website） | `https://nac0928.com/home/index.php/cometheater-windows-browser/` |
+| Web サイト URL（Website） | `https://nac0928.com/home/index.php/2026/12/28/712/` |
 | カテゴリ（Category） | `エンターテイメント`（または `ユーティリティとツール`） |
 
 ---
