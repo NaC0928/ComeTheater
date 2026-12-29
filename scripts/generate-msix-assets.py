@@ -1,7 +1,7 @@
-"""ComeTheater Microsoft Store (MSIX) 用ストアタイル PNG アセット生成スクリプト。
+"""ComeTheater Windows 実行ファイル用 ICO および Microsoft Store (MSIX) 用ストアタイル生成スクリプト。
 
-assets/app-icon.png をベースに、build/appx/ 配下へ Microsoft Store 必須の
-7 種類のタイル PNG（50x50〜620x300）をオフラインで生成する。
+assets/app-icon.png をベースに、assets/app-icon.ico（マルチ解像度 7 サイズ）および
+build/appx/ 配下へ Microsoft Store 必須の 7 種類のタイル PNG（50x50〜620x300）をオフラインで生成する。
 """
 
 from __future__ import annotations
@@ -15,7 +15,19 @@ from PIL import Image, ImageDraw, ImageFont
 # プロジェクトルートと入出力パス
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 BASE_APP_ICON_PATH = PROJECT_ROOT / "assets" / "app-icon.png"
+APP_ICON_ICO_PATH = PROJECT_ROOT / "assets" / "app-icon.ico"
 APPX_ASSETS_DIR = PROJECT_ROOT / "build" / "appx"
+
+# Windows 実行ファイル用マルチ解像度 ICO サイズ定義（16px〜256px の 7 サイズ）
+ICO_ICON_SIZES: List[Tuple[int, int]] = [
+    (16, 16),
+    (24, 24),
+    (32, 32),
+    (48, 48),
+    (64, 64),
+    (128, 128),
+    (256, 256),
+]
 
 # UIデザイン規約準拠カラー（Zinc-900 背景 + 低彩度ウォームアンバー #7c5832 のみ）
 ZINC_900 = (24, 24, 27, 255)      # #18181b
@@ -133,14 +145,28 @@ def _generate_wide_master_canvas(base_icon: Image.Image) -> Image.Image:
     return canvas
 
 
+def _generate_app_ico(base_icon: Image.Image, output_path: Path) -> None:
+    """ベースアイコン（RGBA）からマルチ解像度 Windows ICO ファイルを生成する。"""
+    output_path.parent.mkdir(parents=True, exist_ok=True)
+    # 256x256 を最大キャンバスとして 7 解像度を明示生成して格納する
+    base_256 = base_icon.resize((256, 256), LANCZOS_FILTER)
+    base_256.save(output_path, format="ICO", sizes=ICO_ICON_SIZES)
+    print(
+        f"[OK] {output_path.relative_to(PROJECT_ROOT)} "
+        f"(ICO {len(ICO_ICON_SIZES)} サイズ: {', '.join(f'{w}x{h}' for w, h in ICO_ICON_SIZES)})"
+    )
+
+
 def main() -> int:
-    """7 種類の MSIX ストアタイル PNG を生成し、出力サイズを検証する。"""
+    """Windows ICO および 7 種類の MSIX ストアタイル PNG を生成し、出力サイズを検証する。"""
     if not BASE_APP_ICON_PATH.exists():
         raise FileNotFoundError(f"ベースアイコンが見つかりません: {BASE_APP_ICON_PATH}")
 
     APPX_ASSETS_DIR.mkdir(parents=True, exist_ok=True)
     with Image.open(BASE_APP_ICON_PATH) as opened:
         base_icon = opened.convert("RGBA")
+
+    _generate_app_ico(base_icon, APP_ICON_ICO_PATH)
 
     generated_count = 0
 
