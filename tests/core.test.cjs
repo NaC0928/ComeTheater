@@ -154,10 +154,24 @@ describe('設定・URL検証・User-Agent整形', () => {
 
   it('全15サービスのアイコンPNG・カバー画像PNGとブランドアプリアイコンが存在する', () => {
     const rootAppIcon = path.join(ROOT_DIR, 'assets', 'app-icon.png');
+    const rootAppIco = path.join(ROOT_DIR, 'assets', 'app-icon.ico');
     const uiBrandIcon = path.join(ROOT_DIR, 'ui', 'assets', 'brand', 'app-icon.png');
     assert.ok(fs.existsSync(rootAppIcon), 'assets/app-icon.png が見つかりません');
+    assert.ok(fs.existsSync(rootAppIco), 'assets/app-icon.ico が見つかりません');
     assert.ok(fs.existsSync(uiBrandIcon), 'ui/assets/brand/app-icon.png が見つかりません');
     assert.ok(fs.statSync(rootAppIcon).size > 500, 'assets/app-icon.png が空または極小です');
+
+    // Windows ICO ヘッダ検証（reserved=0, type=1, 7解像度収録）
+    const icoBuf = fs.readFileSync(rootAppIco);
+    assert.ok(icoBuf.length >= 6 + 16 * 7, 'assets/app-icon.ico のサイズが不足しています');
+    assert.equal(icoBuf.readUInt16LE(0), 0, 'ICO reserved フィールドが 0 ではありません');
+    assert.equal(icoBuf.readUInt16LE(2), 1, 'ICO type フィールドが 1（ICON）ではありません');
+    assert.equal(icoBuf.readUInt16LE(4), 7, 'assets/app-icon.ico に 7 解像度が収録されていません');
+
+    // package.json の win.icon と VMP 保護設定を検証
+    const pkg = JSON.parse(fs.readFileSync(path.join(ROOT_DIR, 'package.json'), 'utf-8'));
+    assert.equal(pkg.build.win.icon, 'assets/app-icon.ico');
+    assert.equal(pkg.build.win.signAndEditExecutable, false);
     assert.ok(fs.statSync(uiBrandIcon).size > 500, 'ui/assets/brand/app-icon.png が空または極小です');
 
     for (const svc of SUPPORTED_SERVICES) {
