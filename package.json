@@ -42,6 +42,7 @@
       "target": [
         "portable"
       ],
+      "icon": "assets/app-icon.ico",
       "signAndEditExecutable": false
     },
     "portable": {
